@@ -78,7 +78,7 @@ if (!key) {
         const lines = Object.keys(agg)
           .sort((a, b) => agg[b].down - agg[a].down)
           .map((a) => a + "：↓" + fmt(agg[a].down) + " ↑" + fmt(agg[a].up));
-        $notification.post("机场流量（本次隧道）", "", lines.join("\n"));
+        $notification.post("机场流量（本次隧道）", "统计完成", lines.join("\n"));
       } catch (e) {
         $notification.post("机场流量统计", "解析失败", String(e && e.message || e));
       }
