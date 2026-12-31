@@ -98,9 +98,25 @@ if (!key) {
         const show = (obj) => Object.keys(obj).filter(a => obj[a].down || obj[a].up)
           .sort((a, b) => obj[b].down - obj[a].down)
           .map((a) => a + "：↓" + fmt(obj[a].down) + " ↑" + fmt(obj[a].up));
-        const lines = ["【今日累计】"].concat(show(state.totals).length ? show(state.totals) : ["刚开始统计，稍后再看"], ["【本次隧道】"], show(agg));
-        $notification.post("机场流量", "统计完成", lines.join("\n"));
-        $done({title:"机场流量",content:lines.join("\n")});
+        const finish = (remainLine) => {
+          const lines = ["【今日累计】"].concat(show(state.totals).length ? show(state.totals) : ["刚开始统计，稍后再看"], ["【本次隧道】"], show(agg), remainLine ? ["【剩余流量】", remainLine] : []);
+          $notification.post("机场流量", "统计完成", lines.join("\n"));
+          $done({title:"机场流量",content:lines.join("\n")});
+        };
+        // 花云订阅信息节点 Traffic: 已用 | 总量
+        $httpClient.post({
+          url: "http://127.0.0.1:9270/mcp",
+          headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "loon_policy_get", arguments: { group: "欧洲手动策略", limit: 100 } } }),
+          timeout: 15000, node: "DIRECT",
+        }, (err2, resp2, data2) => {
+          let remain = null;
+          try {
+            const m = String(data2 || "").match(/Traffic:\s*([\d.]+)\s*GB\s*\|\s*([\d.]+)\s*GB/);
+            if (m) remain = "花云：剩余 " + (parseFloat(m[2]) - parseFloat(m[1])).toFixed(2) + " GB（已用 " + m[1] + " / " + m[2] + " GB）";
+          } catch (e) {}
+          finish(remain);
+        });
         return;
       } catch (e) {
         $notification.post("机场流量统计", "解析失败", String(e && e.message || e));
