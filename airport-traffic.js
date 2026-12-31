@@ -25,7 +25,7 @@ function fmt(bytes) {
 
 if (!key) {
   $notification.post("机场流量统计", "还没填 MCP Key", "在插件参数里填入 Loon 本机 MCP 的 Key");
-  $done();
+  $done({title:"机场流量统计",content:"还没填 MCP Key"});
 } else {
   $httpClient.post(
     {
@@ -44,12 +44,13 @@ if (!key) {
           arguments: { groupBy: "node", orderBy: "downloadBytes", limit: 50 },
         },
       }),
-      timeout: 15,
+      timeout: 15000,
+      node: "DIRECT",
     },
     (err, resp, data) => {
       if (err || !data) {
         $notification.post("机场流量统计", "连不上本机 MCP", "确认 Loon 本机 MCP 已开启，Key 没填错");
-        $done();
+        $done({title:"机场流量统计",content:"连不上本机 MCP"});
         return;
       }
       try {
@@ -79,8 +80,12 @@ if (!key) {
           .sort((a, b) => agg[b].down - agg[a].down)
           .map((a) => a + "：↓" + fmt(agg[a].down) + " ↑" + fmt(agg[a].up));
         $notification.post("机场流量（本次隧道）", "统计完成", lines.join("\n"));
+        $done({title:"机场流量（本次隧道）",content:lines.join("\n")});
+        return;
       } catch (e) {
         $notification.post("机场流量统计", "解析失败", String(e && e.message || e));
+        $done({title:"机场流量统计",content:"解析失败: "+String(e && e.message || e)});
+        return;
       }
       $done();
     }
