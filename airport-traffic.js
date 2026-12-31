@@ -95,11 +95,15 @@ if (!key) {
         $persistentStore.write(JSON.stringify(state), "airportTrafficDaily");
         const silent = typeof $script !== "undefined" && /快照/.test($script.name || "");
         if (silent) { $done(); return; }
-        const show = (obj) => Object.keys(obj).filter(a => obj[a].down || obj[a].up)
-          .sort((a, b) => obj[b].down - obj[a].down)
-          .map((a) => a + "：↓" + fmt(obj[a].down) + " ↑" + fmt(obj[a].up));
+        const icon = { "微斯人": "🟣", "花云": "☁️", "ncink": "🔵", "直连": "⚪", "拦截": "🚫", "URnetwork": "🌐", "Tailscale": "🔗", "其他": "▫️" };
+        const bar = (ratio) => { const n = Math.round(Math.max(0, Math.min(1, ratio)) * 10); return "█".repeat(n) + "░".repeat(10 - n); };
+        const show = (obj) => {
+          const keys = Object.keys(obj).filter(a => obj[a].down || obj[a].up).sort((a, b) => obj[b].down - obj[a].down);
+          const max = keys.length ? obj[keys[0]].down : 0;
+          return keys.map((a) => (icon[a] || "▫️") + " " + a + "  ↓" + fmt(obj[a].down) + "  ↑" + fmt(obj[a].up) + "\n    " + bar(max ? obj[a].down / max : 0));
+        };
         const finish = (remainLine) => {
-          const lines = ["【今日累计】"].concat(show(state.totals).length ? show(state.totals) : ["刚开始统计，稍后再看"], ["【本次隧道】"], show(agg), remainLine ? ["【剩余流量】", remainLine] : []);
+          const lines = ["📅 今日累计", "─".repeat(16)].concat(show(state.totals).length ? show(state.totals) : ["刚开始统计，稍后再看"], ["" , "🔄 本次隧道", "─".repeat(16)], show(agg), remainLine ? ["", "💾 剩余流量", "─".repeat(16), remainLine] : []);
           $notification.post("机场流量", "统计完成", lines.join("\n"));
           $done({title:"机场流量",content:lines.join("\n")});
         };
@@ -113,7 +117,7 @@ if (!key) {
           let remain = null;
           try {
             const m = String(data2 || "").match(/Traffic:\s*([\d.]+)\s*GB\s*\|\s*([\d.]+)\s*GB/);
-            if (m) remain = "花云：剩余 " + (parseFloat(m[2]) - parseFloat(m[1])).toFixed(2) + " GB（已用 " + m[1] + " / " + m[2] + " GB）";
+            if (m) { const used=parseFloat(m[1]), total=parseFloat(m[2]); const n=Math.round(used/total*10); remain = "☁️ 花云  剩余 " + (total-used).toFixed(2) + " GB\n    " + "█".repeat(n) + "░".repeat(10-n) + "  已用 " + m[1] + "/" + m[2] + " GB"; }
           } catch (e) {}
           finish(remain);
         });
