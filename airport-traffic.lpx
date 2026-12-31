@@ -5,8 +5,10 @@
 
 [Argument]
 mcpKey = input,"",tag=MCP Key,desc=填 Loon 本机 MCP 的 Key，只存本机
+ashRemainGB = input,"50",tag=微斯人剩余GB,desc=按面板填当前剩余，之后自动扣减；续费后改新值
+ashExpire = input,"2027-01-11",tag=微斯人到期日,desc=显示用
 
 [Script]
-generic script-path=https://raw.githubusercontent.com/Suxingming1/loon-airport-traffic/main/airport-traffic.js,tag=机场流量统计,img-url=chart.bar.fill.system,timeout=30,argument=[{mcpKey}]
-cron "0 22 * * *" script-path=https://raw.githubusercontent.com/Suxingming1/loon-airport-traffic/main/airport-traffic.js,tag=机场流量日报,timeout=30,argument=[{mcpKey}]
-cron "*/10 * * * *" script-path=https://raw.githubusercontent.com/Suxingming1/loon-airport-traffic/main/airport-traffic.js,tag=机场流量快照,timeout=30,argument=[{mcpKey}]
+generic script-path=https://raw.githubusercontent.com/Suxingming1/loon-airport-traffic/main/airport-traffic.js,tag=机场流量统计,img-url=chart.bar.fill.system,timeout=30,argument=[{mcpKey},{ashRemainGB},{ashExpire}]
+cron "0 22 * * *" script-path=https://raw.githubusercontent.com/Suxingming1/loon-airport-traffic/main/airport-traffic.js,tag=机场流量日报,timeout=30,argument=[{mcpKey},{ashRemainGB},{ashExpire}]
+cron "*/10 * * * *" script-path=https://raw.githubusercontent.com/Suxingming1/loon-airport-traffic/main/airport-traffic.js,tag=机场流量快照,timeout=30,argument=[{mcpKey},{ashRemainGB},{ashExpire}]
