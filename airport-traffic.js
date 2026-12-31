@@ -3,6 +3,8 @@
 // $argument: 插件参数对象 {mcpKey}，或直接传 Key 字符串
 
 const key = typeof $argument === "object" && $argument ? $argument.mcpKey : $argument;
+const ashBase = typeof $argument === "object" && $argument ? parseFloat($argument.ashRemainGB) : NaN;
+const ashExpire = typeof $argument === "object" && $argument ? $argument.ashExpire : "";
 
 function airportOf(name) {
   const n = String(name || "");
@@ -93,6 +95,13 @@ if (!key) {
           state.last = agg;
         }
         $persistentStore.write(JSON.stringify(state), "airportTrafficDaily");
+        // ASH 无流量信息节点：以插件参数的剩余量为基准，累计扣减
+        let ash = null;
+        try { ash = JSON.parse($persistentStore.read("airportTrafficAsh") || "null"); } catch (e) {}
+        const ashCur = agg["微斯人"] ? agg["微斯人"].down + agg["微斯人"].up : 0;
+        if (!ash || ash.base !== ashBase) ash = { base: ashBase, last: ashCur, used: 0 };
+        else { let d = ashCur - ash.last; if (d < 0) d = ashCur; ash.used += d; ash.last = ashCur; }
+        $persistentStore.write(JSON.stringify(ash), "airportTrafficAsh");
         const silent = typeof $script !== "undefined" && /快照/.test($script.name || "");
         if (silent) { $done(); return; }
         const icon = { "微斯人": "🟣", "花云": "☁️", "ncink": "🔵", "直连": "⚪", "拦截": "🚫", "URnetwork": "🌐", "Tailscale": "🔗", "其他": "▫️" };
@@ -103,7 +112,9 @@ if (!key) {
           return keys.map((a) => (icon[a] || "▫️") + " " + a + "  ↓" + fmt(obj[a].down) + "  ↑" + fmt(obj[a].up) + "\n    " + bar(max ? obj[a].down / max : 0));
         };
         const finish = (remainLine) => {
-          const lines = ["📅 今日累计", "─".repeat(16)].concat(show(state.totals).length ? show(state.totals) : ["刚开始统计，稍后再看"], ["" , "🔄 本次隧道", "─".repeat(16)], show(agg), remainLine ? ["", "💾 剩余流量", "─".repeat(16), remainLine] : []);
+          const ashLine = isNaN(ashBase) ? null : "🟣 微斯人  剩余约 " + Math.max(0, ashBase - ash.used / 1e9).toFixed(2) + " GB" + (ashExpire ? "（到期 " + ashExpire + "）" : "");
+          const remainLines = [remainLine, ashLine].filter(Boolean);
+          const lines = ["📅 今日累计", "─".repeat(16)].concat(show(state.totals).length ? show(state.totals) : ["刚开始统计，稍后再看"], ["" , "🔄 本次隧道", "─".repeat(16)], show(agg), remainLines.length ? ["", "💾 剩余流量", "─".repeat(16)].concat(remainLines) : []);
           $notification.post("机场流量", "统计完成", lines.join("\n"));
           $done({title:"机场流量",content:lines.join("\n")});
         };
