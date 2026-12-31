@@ -76,11 +76,31 @@ if (!key) {
           agg[a].down += i.downloadBytes || 0;
           agg[a].up += i.uploadBytes || 0;
         }
-        const lines = Object.keys(agg)
-          .sort((a, b) => agg[b].down - agg[a].down)
-          .map((a) => a + "：↓" + fmt(agg[a].down) + " ↑" + fmt(agg[a].up));
-        $notification.post("机场流量（本次隧道）", "统计完成", lines.join("\n"));
-        $done({title:"机场流量（本次隧道）",content:lines.join("\n")});
+        // 今日累计：存快照做差，隧道重启（数值变小）时整段计入
+        const now = new Date();
+        const today = now.getFullYear() + "-" + (now.getMonth()+1) + "-" + now.getDate();
+        let state = null;
+        try { state = JSON.parse($persistentStore.read("airportTrafficDaily") || "null"); } catch (e) {}
+        if (!state || state.date !== today) state = { date: today, last: agg, totals: {} };
+        else {
+          for (const a of Object.keys(agg)) {
+            const prev = state.last[a] || { down: 0, up: 0 };
+            let dd = agg[a].down - prev.down; if (dd < 0) dd = agg[a].down;
+            let du = agg[a].up - prev.up; if (du < 0) du = agg[a].up;
+            if (!state.totals[a]) state.totals[a] = { down: 0, up: 0 };
+            state.totals[a].down += dd; state.totals[a].up += du;
+          }
+          state.last = agg;
+        }
+        $persistentStore.write(JSON.stringify(state), "airportTrafficDaily");
+        const silent = typeof $script !== "undefined" && /快照/.test($script.name || "");
+        if (silent) { $done(); return; }
+        const show = (obj) => Object.keys(obj).filter(a => obj[a].down || obj[a].up)
+          .sort((a, b) => obj[b].down - obj[a].down)
+          .map((a) => a + "：↓" + fmt(obj[a].down) + " ↑" + fmt(obj[a].up));
+        const lines = ["【今日累计】"].concat(show(state.totals).length ? show(state.totals) : ["刚开始统计，稍后再看"], ["【本次隧道】"], show(agg));
+        $notification.post("机场流量", "统计完成", lines.join("\n"));
+        $done({title:"机场流量",content:lines.join("\n")});
         return;
       } catch (e) {
         $notification.post("机场流量统计", "解析失败", String(e && e.message || e));
