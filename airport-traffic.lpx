@@ -1,0 +1,11 @@
+#!name = 机场流量统计
+#!desc = 按机场（微斯人/花云/ncink）统计 Loon 本次隧道流量，点插件里的脚本随时查看
+#!author = Muse
+#!loon_version = 3.5.1
+
+[Argument]
+mcpKey = input,"",tag=MCP Key,desc=填 Loon 本机 MCP 的 Key，只存本机
+
+[Script]
+generic script-path=https://raw.githubusercontent.com/Suxingming1/loon-airport-traffic/main/airport-traffic.js,tag=机场流量统计,img-url=chart.bar.fill.system,timeout=30,argument={mcpKey}
+cron "0 22 * * *" script-path=https://raw.githubusercontent.com/Suxingming1/loon-airport-traffic/main/airport-traffic.js,tag=机场流量日报,timeout=30,argument={mcpKey}
