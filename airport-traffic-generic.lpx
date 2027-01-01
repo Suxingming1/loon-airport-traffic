@@ -1,0 +1,15 @@
+#!name = 机场流量统计（通用版）
+#!desc = 按自填机场关键词统计 Loon 流量：今日累计/本次隧道/剩余估算，22:00 日报
+#!author = Muse
+#!loon_version = 3.5.1
+
+[Argument]
+mcpKey = input,"",tag=MCP Key,desc=填 Loon 本机 MCP 的 Key，只填在自己手机里，不要发给别人或截图
+airports = input,"",tag=机场关键词,desc=格式 机场A=关键词1|关键词2;机场B=关键词3，按自己节点名填；留空全部归入其他
+remain = input,"",tag=剩余流量估算,desc=格式 机场A=剩余GB,到期日;机场B=剩余GB，按面板填；只是估算以面板为准；留空不显示
+infoGroup = input,"",tag=流量信息策略组,desc=含 Traffic 信息节点的策略组名，可留空
+
+[Script]
+generic script-path=https://raw.githubusercontent.com/Suxingming1/loon-airport-traffic/main/airport-traffic-generic.js,tag=机场流量统计,img-url=chart.bar.fill.system,timeout=30,argument=[{mcpKey},{airports},{remain},{infoGroup}]
+cron "0 22 * * *" script-path=https://raw.githubusercontent.com/Suxingming1/loon-airport-traffic/main/airport-traffic-generic.js,tag=机场流量日报,timeout=30,argument=[{mcpKey},{airports},{remain},{infoGroup}]
+cron "*/10 * * * *" script-path=https://raw.githubusercontent.com/Suxingming1/loon-airport-traffic/main/airport-traffic-generic.js,tag=机场流量快照,timeout=30,argument=[{mcpKey},{airports},{remain},{infoGroup}]
