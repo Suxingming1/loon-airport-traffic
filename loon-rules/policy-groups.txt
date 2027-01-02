@@ -1,0 +1,28 @@
+# 策略组（通用版）：把下面两段分别粘贴进 Loon 配置文件的 [Remote Filter] 和 [Proxy Group] 段
+# 节点按名字关键词自动筛选，机场节点命名不同可能筛不全，筛不到的组在 Loon 里手动勾节点即可
+
+[Remote Filter]
+所有节点 = NameRegex, FilterKey = "^(?!.*(Traffic:|Expire:|剩余|到期)).*$"
+日本节点 = NameRegex, FilterKey = "(?i)日本|JP|Tokyo|Osaka|🇯🇵"
+美国节点 = NameRegex, FilterKey = "(?i)美国|US|Los Angeles|San Jose|🇺🇸"
+香港节点 = NameRegex, FilterKey = "(?i)香港|HK|Hong Kong|🇭🇰"
+台湾节点 = NameRegex, FilterKey = "(?i)台湾|TW|Taiwan|🇹🇼"
+韩国节点 = NameRegex, FilterKey = "(?i)韩国|KR|Korea|Seoul|🇰🇷"
+新加坡节点 = NameRegex, FilterKey = "(?i)新加坡|SG|Singapore|🇸🇬"
+欧洲节点 = NameRegex, FilterKey = "(?i)英国|德国|法国|荷兰|UK|DE|FR|NL|London|Frankfurt|🇬🇧|🇩🇪|🇫🇷|🇳🇱"
+澳洲节点 = NameRegex, FilterKey = "(?i)澳大利亚|澳洲|AU|Sydney|🇦🇺"
+住宅高级节点 = NameRegex, FilterKey = "(?i)Residential|住宅|高级 IEPL|家宽|ISP"
+IP检测节点 = NameRegex, FilterKey = "(?i)日本|美国|香港|台湾|韩国|新加坡|JP|US|HK|TW|KR|SG"
+
+[Proxy Group]
+日本手动策略 = select,日本节点
+美国手动策略 = select,美国节点
+香港手动策略 = select,香港节点
+台湾手动策略 = select,台湾节点
+韩国手动策略 = select,韩国节点
+新国手动策略 = select,新加坡节点
+欧洲手动策略 = select,欧洲节点
+澳洲手动策略 = select,澳洲节点
+全球手动策略 = select,所有节点
+住宅和高级 = select,住宅高级节点
+IP检测 = select,IP检测节点
