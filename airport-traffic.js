@@ -114,7 +114,7 @@ if (!key) {
         const finish = (remainLine) => {
           const ashLine = isNaN(ashBase) ? null : "🟣 微斯人  剩余约 " + Math.max(0, ashBase - ash.used / 1e9).toFixed(2) + " GB" + (ashExpire ? "（到期 " + ashExpire + "）" : "");
           const remainLines = [remainLine, ashLine].filter(Boolean);
-          const lines = ["📅 今日累计", "─".repeat(16)].concat(show(state.totals).length ? show(state.totals) : ["刚开始统计，稍后再看"], ["" , "🔄 本次隧道", "─".repeat(16)], show(agg), remainLines.length ? ["", "💾 剩余流量", "─".repeat(16)].concat(remainLines) : []);
+          const lines = ["📊 今日累计", "─".repeat(16)].concat(show(state.totals).length ? show(state.totals) : ["刚开始统计，稍后再看"], ["" , "🔄 本次隧道", "─".repeat(16)], show(agg), remainLines.length ? ["", "💾 剩余流量", "─".repeat(16)].concat(remainLines) : []);
           $notification.post("机场流量", "统计完成", lines.join("\n"));
           $done({title:"机场流量",content:lines.join("\n")});
         };
