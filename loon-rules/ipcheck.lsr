@@ -1,0 +1,6 @@
+# 走 IP检测 组（测 IP 时手动切节点）
+DOMAIN-SUFFIX,fast.com
+DOMAIN-SUFFIX,net.coffee
+DOMAIN-SUFFIX,ping0.cc
+DOMAIN-SUFFIX,ipinfo.io
+DOMAIN-SUFFIX,scamalytics.com
